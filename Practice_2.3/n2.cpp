@@ -23,6 +23,7 @@ int Height(Node* root){
 }
 
 int takeBalance(Node* root){
+    if (!root) return 0;
     int balance = Height(root->left) - Height(root->right);
     return balance;
 }
@@ -31,6 +32,8 @@ void rotateRight(Node* &root){
     Node* node = root->left;
     root->left = node->right;
     node->right = root;
+    node->balance = takeBalance(node);
+    root->balance = takeBalance(root);
     root = node;
 }
 
@@ -38,6 +41,8 @@ void rotateLeft(Node* &root){
     Node* node = root->right;
     root->right = node->left;
     node->left = root;
+    node->balance = takeBalance(node);
+    root->balance = takeBalance(root);
     root = node;
 }
 
@@ -47,7 +52,7 @@ Node* createNode(int key, Node* node = nullptr){
         root->key = key;
         root->left = nullptr;
         root->right = nullptr;
-        root->balance = takeBalance(root);
+        root->balance = 0;
         return root;
     }
     if(node->key > key){
@@ -56,7 +61,23 @@ Node* createNode(int key, Node* node = nullptr){
     else if(node->key < key){
         node->right = createNode(key, node->right);
     }
+
     node->balance = takeBalance(node);
+    
+    if (node->balance == 2){
+        if (takeBalance(node->left) == -1){
+            rotateLeft(node->left);
+        }
+        rotateRight(node);
+    }
+
+    else if(node->balance == -2){
+        if (takeBalance(node->right) == 1){
+            rotateRight(node->right);
+        }
+        rotateLeft(node);
+    }
+
     return node;
 }
 
@@ -69,24 +90,19 @@ void inOrder (Node* root){
 }
 
 int main(){
-    Node* root = createNode(30);
-
-    Node* node1 = createNode(20, root);
-    Node* node2 = createNode(40, root);
-    Node* node3 = createNode(10, root);
-    Node* node4 = createNode(25, root);
-    Node* node5 = createNode(35, root);
-    Node* node6 = createNode(50, root);
-    Node* node7 = createNode(51, root);
-    Node* node8 = createNode(52, root);
+    Node* root = nullptr;
     
-
+    root = createNode(30, root);
+    root = createNode(20, root);
+    root = createNode(40, root);
+    root = createNode(10, root);
+    root = createNode(25, root);
+    root = createNode(35, root);
+    root = createNode(50, root);
+    root = createNode(51, root);
+    root = createNode(52, root);
+    
     inOrder(root);
-    cout << endl;
-
-    rotateLeft(root);
-    inOrder(root);
-
-
+    
     return 0;
 }
